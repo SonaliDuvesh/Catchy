@@ -1,11 +1,31 @@
 (function () {
   const KNOWN_RESOURCES = [
     { name: 'AdBlock', id: 'gighmmpiobklfepjocnamgkkbiglidom', paths: ['icons/adblock-24.png', 'adblock-uiscripts-adblock-wizard.css', 'icon24.png'] },
+    { name: 'Adblock Plus', id: 'cfhdojbkjhnklbpkdaibdccddilifddb', paths: ['skin/icons/abp-16.png', 'include.preload.js'] },
     { name: 'uBlock Origin', id: 'cjpalhdlnbpafiamejdnhcphjbkeiagm', paths: ['web_accessible_resources/noop.js', 'web_accessible_resources/1x1.gif'] },
+    { name: 'Privacy Badger', id: 'pkehgijcmpdhfbdbbnkijodmdjhbjlgp', paths: ['data/web_accessible_resources/noop.js', 'icons/badger-16.png'] },
+    { name: 'Ghostery', id: 'mlomiejdfkolichcflejclcbmpeaniij', paths: ['app/images/icon16.png', 'dist/assets/icon16.png'] },
     { name: 'Grammarly', id: 'kbfnbcaeplbcioakkpcpgfkobkghlhen', paths: ['src/images/1f44b.png', 'src/css/Grammarly.styles.css'] },
-    { name: 'Dark Reader', id: 'eimadpbcbfnmbkopoojfekhnkhdbieeh', paths: ['icons/dr_active_19.png'] },
-    { name: 'React Developer Tools', id: 'fmkadmapgofadopljbjfkapdkoienihi', paths: ['main.html'] },
+    { name: 'LastPass', id: 'hdokiejnpimakedhajhdlcegeplioahd', paths: ['overlay.html', 'images/icon16.png'] },
     { name: 'Bitwarden', id: 'nngceckbapebfimnlniiiahkandclblb', paths: ['notification/bar.html'] },
+    { name: '1Password', id: 'aeblfdkhhhdcdjpifhhbdiojplfjncoa', paths: ['images/icons/app_icon-light_bg-16.png', 'inline/menu/menu.html'] },
+    { name: 'Dashlane', id: 'fdjamakpfbbddfjaooikfcpapjohcfmg', paths: ['index.html', 'assets/images/logo.svg'] },
+    { name: 'Dark Reader', id: 'eimadpbcbfnmbkopoojfekhnkhdbieeh', paths: ['icons/dr_active_19.png'] },
+    { name: 'Honey', id: 'bmnlcjabgnpnenekpadlanbbkooimhnj', paths: ['paypal/checkout.js', 'assets/icon-16.png'] },
+    { name: 'Rakuten', id: 'chhjbpecpncaggjpdakmflnfcopglcmi', paths: ['img/ebates-16.png', 'content/popup.html'] },
+    { name: 'React Developer Tools', id: 'fmkadmapgofadopljbjfkapdkoienihi', paths: ['main.html'] },
+    { name: 'Redux DevTools', id: 'lmhkpmbekcpmknklioeibfkpmmfibljd', paths: ['page.bundle.js'] },
+    { name: 'Vue.js devtools', id: 'nhdogjmejiglipccpnnnanhbledajbpd', paths: ['devtools.html', 'build/backend.js'] },
+    { name: 'MetaMask', id: 'nkbihfbeogaeaoehlefnkodbefgpgknn', paths: ['inpage.js', 'images/icon-16.png'] },
+    { name: 'Phantom', id: 'bfnaelmomeimhlpmgjnjophhpkkoljpa', paths: ['contentScript.js', 'solana.js'] },
+    { name: 'Tampermonkey', id: 'dhdgffkkebhmkfjojejmpbldmpobfkfo', paths: ['images/icon.png'] },
+    { name: 'Loom', id: 'liecbddmkiiihnedobmlmillhodjkdmb', paths: ['css/content.css', 'img/icons/icon-16.png'] },
+    { name: 'Google Translate', id: 'aapbdbdomjkkjkaonfhkkikfgjllcleb', paths: ['popup_css_compiled.css', 'icon16.png'] },
+    { name: 'Momentum', id: 'laookkfknpbbblfpciffpaejjkokdgca', paths: ['dashboard.html', 'icon16.png'] },
+    { name: 'Wappalyzer', id: 'gppongmhjkpfnbhagpmjfkannfbllamg', paths: ['js/js.js', 'images/icons/icon16.png'] },
+    { name: 'ColorZilla', id: 'bhlhnicpbhignbdhedgjhgdocnmhomnp', paths: ['images/icon16.png'] },
+    { name: 'SponsorBlock', id: 'mnjggcdmjocbbbhaepdhchncahnbgone', paths: ['icons/IconSponsorBlocker16px.png'] },
+    { name: 'Stylus', id: 'clngdbkpkpeebahjckkjfobafhncgmne', paths: ['images/icon/16.png'] },
   ];
 
   const DOM_ATTR_PREFIXES = [
