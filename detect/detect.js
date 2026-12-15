@@ -202,16 +202,26 @@
     if (!navigator.onLine) return [];
     const baitUrls = [
       'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js',
+      'https://googleads.g.doubleclick.net/pagead/id',
       'https://www.googletagmanager.com/gtag/js?id=G-TEST',
     ];
     for (const url of baitUrls) {
       try {
         await fetch(url, { mode: 'no-cors', cache: 'no-store' });
       } catch {
-        return [`Network request blocked by extension (ERR_BLOCKED_BY_CLIENT): ${new URL(url).hostname}`];
+        return [`Network request blocked by extension: ${new URL(url).hostname}`];
       }
     }
-    return [];
+    const scriptBlocked = await new Promise((resolve) => {
+      const s = document.createElement('script');
+      s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js';
+      s.async = true;
+      const timer = setTimeout(() => { s.remove(); resolve(false); }, 1500);
+      s.onload = () => { clearTimeout(timer); s.remove(); resolve(false); };
+      s.onerror = () => { clearTimeout(timer); s.remove(); resolve(true); };
+      document.head.appendChild(s);
+    });
+    return scriptBlocked ? ['Ad script load blocked by extension (adsbygoogle.js)'] : [];
   }
 
   async function checkCopyEnableTrap() {
