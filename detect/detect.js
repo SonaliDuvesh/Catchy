@@ -51,7 +51,7 @@
       for (const m of mutations) {
         for (const node of m.addedNodes) {
           if (!(node instanceof Element)) continue;
-          if (node.id === 'ad-banner' || node.id === 'gate-overlay' || node.closest?.('#gate-overlay')) {
+          if (node.id === 'ad-banner' || node.id === 'gate-overlay' || node.dataset?.catchyBait || node.closest?.('#gate-overlay')) {
             continue;
           }
           const tag = node.tagName.toLowerCase();
@@ -214,6 +214,7 @@
     }
     const scriptBlocked = await new Promise((resolve) => {
       const s = document.createElement('script');
+      s.dataset.catchyBait = '1';
       s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js';
       s.async = true;
       const timer = setTimeout(() => { s.remove(); resolve(false); }, 1500);
