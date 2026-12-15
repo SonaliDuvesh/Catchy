@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exam Gate — Extension Check</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 40px auto;
+      max-width: 640px;
+      padding: 0 16px;
+      color: #111827;
+    }
+    #gate-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9999;
+    }
+    #gate-modal {
+      background: #ffffff;
+      border-radius: 10px;
+      max-width: 480px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    #gate-modal h2 {
+      margin: 0 0 8px;
+      color: #b91c1c;
+    }
+    #gate-reasons {
+      margin: 12px 0;
+      padding-left: 18px;
+      font-size: 14px;
+    }
+    #page-content.blocked {
+      filter: blur(4px);
+      pointer-events: none;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+  <main id="page-content">
+    <h1>Exam Portal</h1>
+    <p id="status-text">Running browser environment checks…</p>
+  </main>
+
+  <div id="gate-overlay" role="dialog" aria-modal="true">
+    <div id="gate-modal">
+      <h2>Extensions Detected — Cannot Proceed</h2>
+      <p>Please disable browser extensions or block their exposure, then reload this page.</p>
+      <ul id="gate-reasons"></ul>
+      <button id="recheck-btn" type="button">Re-check</button>
+    </div>
+  </div>
+
+  <script src="detect.js"></script>
+</body>
+</html>
+
