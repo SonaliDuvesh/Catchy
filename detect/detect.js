@@ -20,6 +20,81 @@
   ];
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const mutationHits = new Set();
+  const inputAnomalyHits = new Set();
+
+  function startMutationWatcher() {
+    if (window.__catchyObserverStarted) return;
+    window.__catchyObserverStarted = true;
+
+    const observer = new MutationObserver((mutations) => {
+      for (const m of mutations) {
+        for (const node of m.addedNodes) {
+          if (!(node instanceof Element)) continue;
+          if (node.id === 'ad-banner' || node.id === 'gate-overlay' || node.closest?.('#gate-overlay')) {
+            continue;
+          }
+          const tag = node.tagName.toLowerCase();
+          if (tag === 'script' || tag === 'style' || tag === 'iframe' || tag.includes('-') || node.shadowRoot) {
+            mutationHits.add(`Unexpected DOM node injected: <${tag}>`);
+          }
+        }
+        if (m.type === 'attributes' && m.target instanceof Element) {
+          const target = m.target;
+          if (target.id === 'page-content' || target.id === 'gate-overlay' || target.id === 'ad-banner') continue;
+          const attrName = (m.attributeName || '').toLowerCase();
+          if (DOM_ATTR_PREFIXES.some((p) => attrName.startsWith(p))) {
+            mutationHits.add(`Unexpected attribute mutation: ${m.attributeName}`);
+          }
+        }
+      }
+    });
+
+    observer.observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+    });
+  }
+
+  function startInputAnomalyWatcher() {
+    if (window.__catchyInputStarted) return;
+    window.__catchyInputStarted = true;
+
+    for (const evtName of ['copy', 'cut', 'paste', 'keydown']) {
+      window.addEventListener(
+        evtName,
+        (e) => {
+          if (e.defaultPrevented && e.isTrusted) {
+            inputAnomalyHits.add(`Input event "${evtName}" intercepted/prevented externally`);
+          }
+        },
+        false
+      );
+    }
+  }
+
+  function checkPrototypeIntegrity() {
+    const hits = [];
+    const checks = [
+      ['window.fetch', window.fetch],
+      ['EventTarget.prototype.addEventListener', EventTarget.prototype.addEventListener],
+      ['Element.prototype.attachShadow', Element.prototype.attachShadow],
+      ['document.createElement', document.createElement],
+    ];
+
+    for (const [label, fn] of checks) {
+      try {
+        const str = Function.prototype.toString.call(fn);
+        if (!str.includes('[native code]')) {
+          hits.push(`Non-native / wrapped browser API detected: ${label}`);
+        }
+      } catch {
+        hits.push(`Inaccessible or tampered browser API: ${label}`);
+      }
+    }
+    return hits;
+  }
 
   async function checkResourceProbes() {
     const hits = [];
@@ -56,18 +131,11 @@
     const elements = document.querySelectorAll('*');
 
     for (const el of elements) {
-      if (el.tagName.includes('-') && el.tagName.toLowerCase() !== 'grammarly-desktop-integration') {
+      if (el.tagName.includes('-')) {
         const tag = el.tagName.toLowerCase();
         if (!seen.has(tag)) {
           seen.add(tag);
           hits.push(`Injected custom element: <${tag}>`);
-        }
-      }
-
-      if (el.tagName.toLowerCase() === 'grammarly-desktop-integration') {
-        if (!seen.has('grammarly')) {
-          seen.add('grammarly');
-          hits.push('Injected DOM element: <grammarly-desktop-integration>');
         }
       }
 
@@ -136,14 +204,23 @@
 
     await sleep(250);
 
-    const [resourceHits, domHits, cssHits, blockedHits] = await Promise.all([
+    const [resourceHits, domHits, cssHits, blockedHits, protoHits] = await Promise.all([
       checkResourceProbes(),
       Promise.resolve(checkDomArtifacts()),
       checkCssBait(),
       checkBlockedRequests(),
+      Promise.resolve(checkPrototypeIntegrity()),
     ]);
 
-    const allHits = [...resourceHits, ...domHits, ...cssHits, ...blockedHits];
+    const allHits = [
+      ...resourceHits,
+      ...domHits,
+      ...cssHits,
+      ...blockedHits,
+      ...protoHits,
+      ...Array.from(mutationHits),
+      ...Array.from(inputAnomalyHits),
+    ];
 
     if (allHits.length > 0) {
       reasonsList.innerHTML = '';
@@ -161,6 +238,9 @@
       statusText.textContent = 'All clear — No extensions detected. You may proceed.';
     }
   }
+
+  startMutationWatcher();
+  startInputAnomalyWatcher();
 
   document.getElementById('recheck-btn')?.addEventListener('click', () => {
     void runAllChecks();
