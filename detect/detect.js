@@ -194,6 +194,32 @@
     return [];
   }
 
+  async function checkCopyEnableTrap() {
+    const trap = document.createElement('div');
+    trap.id = 'copy-trap';
+    trap.textContent = 'protected';
+    trap.style.cssText = 'position:fixed;left:-9999px;top:-9999px;user-select:none;-webkit-user-select:none;';
+    const sentinel = () => false;
+    trap.oncopy = sentinel;
+    trap.onselectstart = sentinel;
+    trap.oncontextmenu = sentinel;
+    document.body.appendChild(trap);
+
+    await sleep(300);
+
+    const hits = [];
+    const cs = window.getComputedStyle(trap);
+    if (cs.userSelect && cs.userSelect !== 'none') {
+      hits.push(`Copy/selection enabler detected: forced user-select "${cs.userSelect}"`);
+    }
+    if (trap.oncopy !== sentinel || trap.onselectstart !== sentinel || trap.oncontextmenu !== sentinel) {
+      hits.push('Copy/contextmenu enabler detected: inline event handler overwritten');
+    }
+
+    trap.remove();
+    return hits;
+  }
+
   async function runAllChecks() {
     const statusText = document.getElementById('status-text');
     const overlay = document.getElementById('gate-overlay');
@@ -204,12 +230,13 @@
 
     await sleep(250);
 
-    const [resourceHits, domHits, cssHits, blockedHits, protoHits] = await Promise.all([
+    const [resourceHits, domHits, cssHits, blockedHits, protoHits, copyTrapHits] = await Promise.all([
       checkResourceProbes(),
       Promise.resolve(checkDomArtifacts()),
       checkCssBait(),
       checkBlockedRequests(),
       Promise.resolve(checkPrototypeIntegrity()),
+      checkCopyEnableTrap(),
     ]);
 
     const allHits = [
@@ -218,6 +245,7 @@
       ...cssHits,
       ...blockedHits,
       ...protoHits,
+      ...copyTrapHits,
       ...Array.from(mutationHits),
       ...Array.from(inputAnomalyHits),
     ];
